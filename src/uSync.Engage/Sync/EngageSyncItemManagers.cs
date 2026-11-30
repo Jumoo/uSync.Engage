@@ -77,3 +77,23 @@ public class TrafficFilterSyncItemManager : EngageSyncItemManagerBase<TrafficFil
 
     protected override string Icon => "icon-block";
 }
+
+[SyncItemManager(EngageConstants.UdiEntityType.AbTestProject)]
+public class AbTestProjectSyncItemManager : EngageSyncItemManagerBase<Umbraco.Engage.Infrastructure.AbTesting.Project.AbTestProject>
+{
+    public AbTestProjectSyncItemManager(ISyncItemFactory itemFactory)
+        : base(itemFactory)
+    { }
+
+    protected override string Icon => "icon-folder";
+}
+
+[SyncItemManager(EngageConstants.UdiEntityType.AbTest)]
+public class AbTestSyncItemManager : EngageSyncItemManagerBase<Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest>
+{
+    public AbTestSyncItemManager(ISyncItemFactory itemFactory)
+        : base(itemFactory)
+    { }
+
+    protected override string Icon => "icon-split-alt";
+}

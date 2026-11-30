@@ -26,7 +26,9 @@ internal class EngageEventBridge :
     IEventHandler<CampaignGroupSavingEvent>,
     IEventHandler<SegmentSavingEvent>,
     IEventHandler<SegmentDeletingEvent>,
-    IEventHandler<TrafficFilterSavingEvent>
+    IEventHandler<TrafficFilterSavingEvent>,
+    IEventHandler<AbTestSavingEvent>,
+    IEventHandler<AbTestVariantSavingEvent>
 {
     private readonly SyncHandlerCollection _handlers;
     private readonly ILogger<EngageEventBridge> _logger;
@@ -66,6 +68,8 @@ internal class EngageEventBridge :
             SystemEventService.Register<SegmentSavingEvent>(this);
             SystemEventService.Register<SegmentDeletingEvent>(this);
             SystemEventService.Register<TrafficFilterSavingEvent>(this);
+            SystemEventService.Register<AbTestSavingEvent>(this);
+            SystemEventService.Register<AbTestVariantSavingEvent>(this);
         }
         finally
         {
@@ -80,6 +84,16 @@ internal class EngageEventBridge :
     public void Handle(SegmentSavingEvent @event) => ItemsChanged<SegmentHandler>();
     public void Handle(SegmentDeletingEvent @event) => ItemsChanged<SegmentHandler>();
     public void Handle(TrafficFilterSavingEvent @event) => ItemsChanged<TrafficFilterHandler>();
+
+    // projects raise no events of their own, a new test is usually the first thing in a new
+    // project, so they're exported along with the tests.
+    public void Handle(AbTestSavingEvent @event)
+    {
+        ItemsChanged<AbTestProjectHandler>();
+        ItemsChanged<AbTestHandler>();
+    }
+
+    public void Handle(AbTestVariantSavingEvent @event) => ItemsChanged<AbTestHandler>();
 
     // Engage's events are synchronous.
     private void ItemsChanged<THandler>() where THandler : IEngageSyncHandler

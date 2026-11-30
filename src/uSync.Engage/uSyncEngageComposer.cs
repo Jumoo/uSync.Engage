@@ -9,6 +9,7 @@ using Umbraco.Engage.Common.Composing;
 
 using uSync.BackOffice;
 using uSync.Core.Extensions;
+using uSync.Core.Mapping;
 using uSync.Engage.Handlers;
 using uSync.Engage.Services;
 
@@ -34,6 +35,11 @@ public static class BuilderuSyncEngageExtension
         builder.AdduSync();
 
         builder.Services.AddSingleton<EngageReferenceMapper>();
+
+        // A/B test variant segments are named after Engage's numeric ids, this writes them
+        // with the variant's key in the uSync files.
+        builder.WithCollectionBuilder<SyncSegmentMapperCollectionBuilder>()
+            .Add<AbTestSegmentMapper>();
 
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, EngageEventBridge>();
 

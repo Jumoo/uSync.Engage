@@ -9,6 +9,8 @@ const names = {
   TrafficFilter: "Engage Traffic Filter",
   DocumentTypePermission: "Engage Document Type Permission",
   UserGroupPermission: "Engage User Group Permission",
+  AbTestProject: "Engage A/B Test Project",
+  AbTest: "Engage A/B Test",
 };
 
 export default {
@@ -30,5 +32,7 @@ export default {
     trafficFilters: "Traffic Filters",
     docPerms: "Doc Perms",
     userPerms: "User Perms",
+    abProjects: "A/B Test Projects",
+    abTests: "A/B Tests",
   },
 };

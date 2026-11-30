@@ -27,6 +27,14 @@ public static class EngageConstants
         public const int TrafficFilters = Base + 60;
         public const int DocumentTypePermissions = Base + 70;
         public const int UserGroupPermissions = Base + 75;
+
+        /// <remarks>
+        ///  tests point at projects, goals, content and document types. content is imported by
+        ///  the core handlers (well before this band), so a test's pages exist by the time it
+        ///  is imported.
+        /// </remarks>
+        public const int AbTestProjects = Base + 80;
+        public const int AbTests = Base + 85;
     }
 
     public static class Folders
@@ -39,6 +47,8 @@ public static class EngageConstants
         public const string TrafficFilters = "Engage\\TrafficFilters";
         public const string DocumentTypePermissions = "Engage\\DocumentTypePermissions";
         public const string UserGroupPermissions = "Engage\\UserGroupPermissions";
+        public const string AbTestProjects = "Engage\\AbTestProjects";
+        public const string AbTests = "Engage\\AbTests";
     }
 
     /// <summary>
@@ -54,6 +64,8 @@ public static class EngageConstants
         public const string TrafficFilter = "EngageTrafficFilter";
         public const string DocumentTypePermission = "EngageDocumentTypePermission";
         public const string UserGroupPermission = "EngageUserGroupPermission";
+        public const string AbTestProject = "EngageAbTestProject";
+        public const string AbTest = "EngageAbTest";
     }
 
     public static class UdiEntityType
@@ -66,10 +78,13 @@ public static class EngageConstants
         public const string TrafficFilter = "engage-traffic-filter";
         public const string DocumentTypePermission = "engage-doctype-permission";
         public const string UserGroupPermission = "engage-usergroup-permission";
+        public const string AbTestProject = "engage-abtest-project";
+        public const string AbTest = "engage-ab-testing-test";
 
         public static readonly string[] All = [
             PersonaGroup, CustomerJourneyGroup, Goal, CampaignGroup,
-            Segment, TrafficFilter, DocumentTypePermission, UserGroupPermission];
+            Segment, TrafficFilter, DocumentTypePermission, UserGroupPermission,
+            AbTestProject, AbTest];
     }
 
     /// <summary>

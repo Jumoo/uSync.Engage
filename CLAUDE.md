@@ -111,10 +111,31 @@ Priorities are in `EngageConstants.Priorities`, in a band at `USYNC_RESERVED_UPP
 after all core handlers and uSync.Forms. Personas and journeys come first because goals,
 campaign groups and segments refer to them.
 
+## A/B tests
+
+Projects and tests (`IAbTestProjectRepository`, `IAbTestRepository`) sync their set up only.
+Results (winner, completed/stopped, visitor and pageview data) are kept from the target site.
+Variants, pages and content types are matched by **key** in `DbAbTestRepository.SaveSubObjects`,
+but updated by row id, so the serializer copies this site's ids on. Removing a variant or test
+makes Engage delete that variant's segment values from the test's pages.
+
+`IAbTestRepository` reads through Engage's cache: rows changed directly in SQL don't show
+until a restart.
+
+Each variant's content segment is `engage_ab-testing_{variantId}` (numeric, per site).
+`AbTestSegmentMapper` is a uSync core `ISyncSegmentMapper` (uSync 17.6.4+) that writes it as
+`engage_ab-testing_key_{variantKey}` in content files and maps it back on import. The `key_`
+marker matters: Engage reads segments with `prefix + \d+`, which a guid starting with digits
+would match. Content imports before A/B tests, so a first sync leaves values on the key form;
+`AbTestSerializer` calls `MoveKeyedValues` after saving, which copies them onto the variant's
+segment, saves (and republishes if it was published with nothing pending), then removes the
+key-form rows with Engage's `IPropertyDataRepository.DeleteSegmentData`. Setting them to null
+instead leaves an empty row that exports as a duplicate value.
+
 ## Not synced (yet)
 
-A/B tests, applied personalizations and content scoring: their content variants are named
-after Engage's numeric ids (`engage_personalization_{id}`), which differ per site.
+Applied personalizations and content scoring: their content variants are named after
+Engage's numeric ids (`engage_personalization_{id}`), which differ per site.
 Referral groups point at analytics data.
 
 ## Lock files
