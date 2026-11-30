@@ -1,5 +1,36 @@
 # Changelog
 
+## [17.1.0] - 2026-11-30
+
+Now needs uSync 17.6.4 or later.
+
+### Added
+
+- A/B test projects and tests are synced (#6). Only their set up is synced: variants, pages,
+  document types, goal and schedule. Results stay on each site.
+- Each variant's content moves between sites with it. Engage names a variant's content
+  segment after its numeric id, which is different on every site, so uSync files use the
+  variant's key and an import maps it back (#6).
+- Push and Pull for A/B test projects with uSync.Complete, from the project list in Engage.
+  The project's tests go with it while "Include children" is on (#8).
+
+### Fixed
+
+- A variant added in Engage was missing from the export until the site restarted, and its
+  content was written with the site's numeric segment (#7).
+- Deleting an A/B test in Engage didn't write a delete marker, so the next import brought it
+  back (#7).
+- The content of an A/B test's pages wasn't exported again when Engage added or removed a
+  variant's values (#7).
+- A/B test variants were written in a different order on each site, so a report kept
+  showing a change (#7).
+- The uSync progress view showed `aBProjects` and `aBTests` instead of the A/B handler names (#7).
+
+### Changed
+
+- `IEngageSyncHandler.EngageItemsChangedAsync` now returns the items it exported or marked
+  as deleted (#7).
+
 ## [17.0.0] - 2026-11-17
 
 First stable release, for Umbraco 17, uSync 17.3.5+ and Umbraco Engage 17.5+.
