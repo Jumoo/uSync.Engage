@@ -119,8 +119,18 @@ Variants, pages and content types are matched by **key** in `DbAbTestRepository.
 but updated by row id, so the serializer copies this site's ids on. Removing a variant or test
 makes Engage delete that variant's segment values from the test's pages.
 
-`IAbTestRepository` reads through Engage's cache: rows changed directly in SQL don't show
-until a restart.
+`IAbTestRepository.GetAll()` answers from Engage's cache (`CachedAbTestRepository`). It is only
+refreshed when a test is saved, so a variant added with `ab-test-variant/create` is missing
+from it, and tests with no pages aren't in it at all. Use `AbTestReader` (`IDbAbTestRepository`
+plus `IAbTestMapper`, or `IAbTestVariantRepository` by id) for anything that lists tests or
+variants. `GetById` reads the database and is fine.
+
+Engage raises no event when a test is deleted (`AbTestDeleteHandler` just calls
+`IAbTestRepository.Delete`). `NotifyingAbTestRepository` wraps Engage's registration of that
+service and raises `AbTestDeleteNotifier.Deleted`, which the bridge treats like a save. The
+variant DELETE endpoint raises nothing either, but Engage's UI never calls it: it removes
+variants by saving the test. After any A/B change the bridge also re-exports the content of
+the tests' pages, because Engage adds and removes variant values in SQL without saving the content.
 
 Each variant's content segment is `engage_ab-testing_{variantId}` (numeric, per site).
 `AbTestSegmentMapper` is a uSync core `ISyncSegmentMapper` (uSync 17.6.4+) that writes it as

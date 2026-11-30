@@ -39,6 +39,7 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
     private readonly IAbTestingSegmentNameProvider _segmentNameProvider;
     private readonly EngageReferenceMapper _referenceMapper;
     private readonly AbTestSegmentMapper _segmentMapper;
+    private readonly AbTestReader _abTestReader;
 
     public AbTestSerializer(
         ILogger<SyncSerializerRoot<AbTest>> logger,
@@ -46,10 +47,12 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
         IGoalService goalService,
         IAbTestingSegmentNameProvider segmentNameProvider,
         EngageReferenceMapper referenceMapper,
-        AbTestSegmentMapper segmentMapper)
+        AbTestSegmentMapper segmentMapper,
+        AbTestReader abTestReader)
         : base(logger)
     {
         _abTestRepository = abTestRepository;
+        _abTestReader = abTestReader;
         _goalService = goalService;
         _segmentNameProvider = segmentNameProvider;
         _referenceMapper = referenceMapper;
@@ -64,7 +67,7 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
         => Task.FromResult(_abTestRepository.GetById(key));
 
     protected override Task<AbTest?> FindByNameAsync(string name)
-        => Task.FromResult(_abTestRepository.GetAll().FirstOrDefault(x => name.Equals(x.Name, StringComparison.OrdinalIgnoreCase)));
+        => Task.FromResult(_abTestReader.GetAll().FirstOrDefault(x => name.Equals(x.Name, StringComparison.OrdinalIgnoreCase)));
 
     public override Task SaveItemAsync(AbTest item)
     {
@@ -98,7 +101,9 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
             new XElement("EndTime", FormatDate(item.EndTime))));
 
         var variants = new XElement("Variants");
-        foreach (var variant in item.Variants.OrderBy(x => x.Created).ThenBy(x => x.Key))
+        // not by Created, which isn't synced: a variant added later on one site is created
+        // with the others on the next.
+        foreach (var variant in item.Variants.OrderByDescending(x => x.IsBenchmark).ThenBy(x => x.Key))
         {
             variants.Add(new XElement("Variant",
                 new XAttribute("Key", variant.Key),

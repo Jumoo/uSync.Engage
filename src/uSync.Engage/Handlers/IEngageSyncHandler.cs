@@ -7,5 +7,9 @@ public interface IEngageSyncHandler
 {
     Task TakeSnapshotAsync();
 
-    Task EngageItemsChangedAsync();
+    /// <summary>
+    ///  export everything of this type again, and mark anything that's gone as deleted.
+    /// </summary>
+    /// <returns>the items that were exported or marked as deleted (none when export on save is off).</returns>
+    Task<IReadOnlyCollection<object>> EngageItemsChangedAsync();
 }
