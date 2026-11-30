@@ -102,3 +102,19 @@ public class TrafficFilterDependencyChecker : EngageDependencyCheckerBase<Traffi
     protected override Guid GetKey(TrafficFilter item) => item.Key;
     protected override string? GetName(TrafficFilter item) => item.Name;
 }
+
+public class AbTestProjectDependencyChecker : EngageDependencyCheckerBase<Umbraco.Engage.Infrastructure.AbTesting.Project.AbTestProject>
+{
+    protected override string EntityType => EngageConstants.UdiEntityType.AbTestProject;
+    protected override int Order => EngageConstants.Priorities.AbTestProjects;
+    protected override Guid GetKey(Umbraco.Engage.Infrastructure.AbTesting.Project.AbTestProject item) => item.Key;
+    protected override string? GetName(Umbraco.Engage.Infrastructure.AbTesting.Project.AbTestProject item) => item.Name;
+}
+
+public class AbTestDependencyChecker : EngageDependencyCheckerBase<Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest>
+{
+    protected override string EntityType => EngageConstants.UdiEntityType.AbTest;
+    protected override int Order => EngageConstants.Priorities.AbTests;
+    protected override Guid GetKey(Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest item) => item.Key;
+    protected override string? GetName(Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest item) => item.Name;
+}

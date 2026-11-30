@@ -118,6 +118,12 @@ public class EngageReferenceMapper
     public int? GetDocumentTypeId(Guid key)
         => AttemptToNullable(_idKeyMap.GetIdForKey(key, UmbracoObjectTypes.DocumentType));
 
+    public Guid? GetContentKey(int id)
+        => AttemptToNullable(_idKeyMap.GetKeyForId(id, UmbracoObjectTypes.Document));
+
+    public int? GetContentId(Guid key)
+        => AttemptToNullable(_idKeyMap.GetIdForKey(key, UmbracoObjectTypes.Document));
+
     private static T? AttemptToNullable<T>(Umbraco.Cms.Core.Attempt<T> attempt) where T : struct
         => attempt.Success ? attempt.Result : null;
 }

@@ -30,6 +30,6 @@
 		<PackageReference Include="Umbraco.Engage" Version="17.5.0">
 			<ExcludeAssets>buildTransitive;build</ExcludeAssets>
 		</PackageReference>
-		<PackageReference Include="uSync.BackOffice" Version="17.3.5" />
+		<PackageReference Include="uSync.BackOffice" Version="17.6.4" />
 	</ItemGroup>
 </Project>

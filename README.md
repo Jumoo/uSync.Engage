@@ -17,6 +17,8 @@ another site.
 | Traffic filters | `Engage/TrafficFilters` |
 | Document type permissions | `Engage/DocumentTypePermissions` |
 | User group permissions | `Engage/UserGroupPermissions` |
+| A/B test projects | `Engage/AbTestProjects` |
+| A/B tests: variants, pages, document types, goal and schedule | `Engage/AbTests` |
 
 Engage refers to personas, journey steps, goals, media and document types by numeric id,
 and those ids are different on every site. uSync.Engage writes keys in their place, and
@@ -26,18 +28,31 @@ every site is matched by name.
 ### What isn't synced
 
 - Analytics, visitor profiles, reporting data and anything else Engage collects.
-- A/B tests, applied personalizations and content scoring. These are tied to content
-  variants that Engage names after its own numeric ids, so they need more than a settings
-  sync. They may follow in a later release.
+- A/B test results: visitors, pageviews, the winner, and when a test was completed or
+  stopped. An import keeps what the site already has for these.
+- Applied personalizations and content scoring. Like A/B test variants, their content is
+  stored under segments named after Engage's numeric ids, and they don't have a segment
+  mapper yet.
 - Referral groups, which point at pages from Engage's analytics data.
 - Engage's `appsettings` configuration, which is already in your files.
 
+### A/B test variant content
+
+Engage stores each variant's content under a segment named after the variant's numeric id
+(`engage_ab-testing_8`), which is different on every site. uSync.Engage writes it with the
+variant's key instead (`engage_ab-testing_key_{key}`) and maps it back to this site's id when
+the content is imported. Content is imported before A/B tests, so the first time a test
+comes to a site its content arrives before its variants. The A/B test import then moves those
+values onto the new variants and republishes the page if it was published with nothing
+waiting.
+
 ## Export on save
 
-Engage tells uSync.Engage when personas, journeys, goals, campaign groups, segments or
-traffic filters are saved or deleted, so with uSync's `ExportOnSave` turned on these files
-stay up to date. Engage doesn't raise events for permission changes, so those are only
-written by a full export.
+Engage tells uSync.Engage when personas, journeys, goals, campaign groups, segments,
+traffic filters or A/B tests are saved or deleted, so with uSync's `ExportOnSave` turned on
+these files stay up to date. Engage doesn't raise events for permission changes or A/B test
+projects, so permissions are only written by a full export, and projects by a full export
+or when a test is saved.
 
 ## Installing
 
@@ -45,7 +60,7 @@ written by a full export.
 dotnet add package uSync.Engage
 ```
 
-Requires Umbraco 17, uSync 17 and Umbraco Engage 17.5 or later. The handlers are in the
+Requires Umbraco 17, uSync 17.6.4 or later and Umbraco Engage 17.5 or later. The handlers are in the
 `Engage` group and run after all of the core uSync handlers.
 
 ## Push and pull with uSync.Complete
