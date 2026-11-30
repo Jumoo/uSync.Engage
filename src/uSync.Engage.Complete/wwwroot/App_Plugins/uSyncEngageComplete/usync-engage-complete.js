@@ -5,7 +5,8 @@ var e = [
 	"engage-goal",
 	"engage-campaign-group",
 	"engage-segment",
-	"engage-traffic-filter"
+	"engage-traffic-filter",
+	"engage-abtest-project"
 ], t = [{
 	type: "entityAction",
 	kind: "publisher-push",

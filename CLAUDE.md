@@ -49,9 +49,27 @@ name is registered as a UDI type too: Publisher's push/pull condition hides the 
 any entity type that doesn't parse as a UDI. Permissions have no entity actions in Engage, so
 they can't be pushed.
 
-Tested between a source/target pair (`C:\Source\Testing\v17\EngageComplete.v17`, LocalDB,
-uSync.Complete 17.7.2): push of every type, pull of a persona group, with persona, goal and
-journey step ids remapped on the other site.
+A/B test projects get Push/Pull from the actions menu on Engage's project list (the only
+`umb-entity-actions-bundle` in its A/B screens). A/B tests have no actions menu: the test
+editor is a plain `umb-workspace-editor` without the `action-menu` slot, and the list views
+have no row actions. So tests travel as the project's **children**:
+`AbTestProjectSyncItemManager.GetDescendantsAsync` returns them, and Publisher's "Include
+children" switch (on by default) decides. Don't put children in a dependency checker:
+Publisher strips `IncludeChildren` before calling checkers and expands children through the
+item manager.
+
+Publisher caches dependencies on disk (`umbraco/Data/TEMP/uSync/cache`) and only clears
+them for Umbraco content and media changes, so after changing a checker, delete that folder
+on the test site or the old dependencies keep coming back.
+
+A user signed in before uSync.Complete was installed doesn't get its Push/Pull permissions
+(and so no menu items) until they sign in again.
+
+Tested on a source/target pair (`C:\Source\Testing\v17\uSyncEngage.Test.v17`, LocalDB,
+uSync.Complete 17.7.2):
+- push of every type, and pull of a persona group, with persona, goal and journey step ids
+  remapped on the other site;
+- push and pull of an A/B test project, with "Include children" both on and off.
 
 **Engage refuses to start on SQLite**, so the test site uses SQL Server LocalDB
 (`uSyncEngageSite`). Create the database before the first run, Umbraco won't on LocalDB.
