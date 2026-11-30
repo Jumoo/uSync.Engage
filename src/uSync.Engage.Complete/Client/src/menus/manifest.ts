@@ -11,6 +11,9 @@ const engageEntityTypes = [
   "engage-campaign-group",
   "engage-segment",
   "engage-traffic-filter",
+  // A/B test projects, from the actions menu in Engage's project list. A/B tests have no
+  // actions menu, they go with their project as its children (AbTestProjectSyncItemManager).
+  "engage-abtest-project",
 ];
 
 const actions: Array<UmbExtensionManifest> = [

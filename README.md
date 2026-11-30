@@ -71,11 +71,14 @@ dotnet add package uSync.Engage.Complete
 ```
 
 With uSync.Complete installed, this adds Push and Pull
-to the actions menu of persona groups, customer journeys, goals, campaign groups, segments
-and traffic filters in Engage. Document type and user group permissions have no actions menu
-in Engage, so they still move with a full sync.
+to the actions menu of persona groups, customer journeys, goals, campaign groups, segments,
+traffic filters and A/B test projects in Engage. Document type and user group permissions
+have no actions menu in Engage, so they still move with a full sync.
 
-Each item is sent on its own. Anything it refers to (personas, journey steps, goals, content)
+A/B tests have no actions menu either. They're the children of their project, so pushing or
+pulling a project with "Include children" on (the default) sends its tests too.
+
+Apart from a project's tests, each item is sent on its own. Anything it refers to (personas, journey steps, goals, content)
 needs to be on the other site already, or be pushed first.
 
 ## Notes

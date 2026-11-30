@@ -12,9 +12,9 @@ namespace uSync.Engage.Sync;
 /// <remarks>
 ///  only uSync.Complete loads item managers, so without it these do nothing.
 ///
-///  Engage's backoffice gives each item its key as the entity's unique. Engage settings have
-///  no children (personas and steps live inside their group's file), so an item is only ever
-///  itself.
+///  Engage's backoffice gives each item its key as the entity's unique. Most Engage settings
+///  have no children (personas and steps live inside their group's file), so an item is only
+///  itself. A/B test projects are the exception: their tests are their children.
 /// </remarks>
 public abstract class EngageSyncItemManagerBase<TObject> : SyncItemManagerBase, ISyncItemManager
     where TObject : class

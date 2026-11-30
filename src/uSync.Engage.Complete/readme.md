@@ -9,8 +9,10 @@ settings between sites from Engage's own screens:
 - campaign groups
 - segments
 - traffic filters
+- A/B test projects, with their tests
 
-Each item is sent on its own. Anything it refers to (personas, journey steps, goals,
+Engage's A/B tests have no actions menu, so they're pushed with their project: leave
+"Include children" on in the push or pull dialog. Everything else is sent on its own. Anything it refers to (personas, journey steps, goals,
 content) needs to be on the other site already, or be pushed first.
 
 Requires uSync.Complete 17, uSync.Engage 17 and Umbraco Engage 17.5 or later.

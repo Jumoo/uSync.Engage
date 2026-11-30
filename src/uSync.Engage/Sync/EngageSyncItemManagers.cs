@@ -5,8 +5,12 @@ using Umbraco.Engage.Infrastructure.Personalization.CustomerJourney;
 using Umbraco.Engage.Infrastructure.Personalization.Personas;
 using Umbraco.Engage.Infrastructure.Personalization.Segments;
 
+using Umbraco.Cms.Core;
+
 using uSync.Core;
+using uSync.Core.Dependency;
 using uSync.Core.Sync;
+using uSync.Engage.Services;
 
 namespace uSync.Engage.Sync;
 
@@ -78,14 +82,39 @@ public class TrafficFilterSyncItemManager : EngageSyncItemManagerBase<TrafficFil
     protected override string Icon => "icon-block";
 }
 
+/// <remarks>
+///  a project is a folder for its tests, so they're its children: "Include children" in
+///  Publisher's push and pull dialogs (on by default) sends them with the project. Engage's
+///  A/B test editor has no actions menu, so this is how a test is pushed.
+/// </remarks>
 [SyncItemManager(EngageConstants.UdiEntityType.AbTestProject)]
 public class AbTestProjectSyncItemManager : EngageSyncItemManagerBase<Umbraco.Engage.Infrastructure.AbTesting.Project.AbTestProject>
 {
-    public AbTestProjectSyncItemManager(ISyncItemFactory itemFactory)
+    private readonly AbTestReader _abTestReader;
+
+    public AbTestProjectSyncItemManager(ISyncItemFactory itemFactory, AbTestReader abTestReader)
         : base(itemFactory)
-    { }
+    {
+        _abTestReader = abTestReader;
+    }
 
     protected override string Icon => "icon-folder";
+
+    protected override Task<IEnumerable<SyncItem>> GetDescendantsAsync(SyncItem item, DependencyFlags flags)
+    {
+        if (item.Udi is not GuidUdi projectUdi) return Task.FromResult(Enumerable.Empty<SyncItem>());
+
+        return Task.FromResult<IEnumerable<SyncItem>>(_abTestReader.GetAll()
+            .Where(x => x.ProjectKey == projectUdi.Guid)
+            .OrderBy(x => x.Key)
+            .Select(x => new SyncItem(flags)
+            {
+                Name = x.Name ?? x.Key.ToString(),
+                Icon = "icon-split-alt",
+                Udi = Udi.Create(EngageConstants.UdiEntityType.AbTest, x.Key)
+            })
+            .ToList());
+    }
 }
 
 [SyncItemManager(EngageConstants.UdiEntityType.AbTest)]
