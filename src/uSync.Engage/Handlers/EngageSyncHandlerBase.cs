@@ -94,7 +94,7 @@ public abstract class EngageSyncHandlerBase<TObject> : SyncHandlerRoot<TObject, 
     ///  exported again (there are rarely more than a handful), and anything that has
     ///  gone since the last snapshot gets a delete marker.
     /// </remarks>
-    public async Task EngageItemsChangedAsync()
+    public async Task<IReadOnlyCollection<object>> EngageItemsChangedAsync()
     {
         await _changeLock.WaitAsync();
         try
@@ -104,12 +104,14 @@ public abstract class EngageSyncHandlerBase<TObject> : SyncHandlerRoot<TObject, 
             _snapshot = current;
 
             // also false while uSync is importing, so our own saves don't export again.
-            if (!ShouldProcessEvent()) return;
+            if (!ShouldProcessEvent()) return [];
 
             var folders = GetDefaultHandlerFolders();
+            var changed = new List<object>();
 
             foreach (var item in current.Values)
             {
+                changed.Add(item);
                 var actions = await ExportAsync(item, folders, DefaultConfig);
                 foreach (var action in actions.Where(x => x.Success && x.FileName is not null))
                 {
@@ -117,16 +119,20 @@ public abstract class EngageSyncHandlerBase<TObject> : SyncHandlerRoot<TObject, 
                 }
             }
 
-            if (previous is null) return;
+            if (previous is null) return changed;
 
             foreach (var deleted in previous.Where(x => !current.ContainsKey(x.Key)))
             {
+                changed.Add(deleted.Value);
                 await ExportDeletedItemAsync(deleted.Value, folders, DefaultConfig);
             }
+
+            return changed;
         }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Failed to export Engage {type} items after a change", ItemType);
+            return [];
         }
         finally
         {

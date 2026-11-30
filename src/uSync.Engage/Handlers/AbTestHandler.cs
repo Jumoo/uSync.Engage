@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Core.Cache;
 using Umbraco.Cms.Core.Strings;
 using Umbraco.Engage.Infrastructure.AbTesting.Models;
-using Umbraco.Engage.Infrastructure.AbTesting.Repositories.Interfaces;
 
 using uSync.BackOffice.Configuration;
 using uSync.BackOffice.Services;
@@ -11,6 +10,7 @@ using uSync.BackOffice.SyncHandlers;
 using uSync.BackOffice.SyncHandlers.Interfaces;
 using uSync.BackOffice.SyncHandlers.Models;
 using uSync.Core;
+using uSync.Engage.Services;
 
 namespace uSync.Engage.Handlers;
 
@@ -18,7 +18,7 @@ namespace uSync.Engage.Handlers;
     Icon = "icon-split-alt", EntityType = EngageConstants.UdiEntityType.AbTest)]
 public class AbTestHandler : EngageSyncHandlerBase<AbTest>, ISyncHandler
 {
-    private readonly IAbTestRepository _abTestRepository;
+    private readonly AbTestReader _abTestReader;
 
     public AbTestHandler(
         ILogger<SyncHandlerRoot<AbTest, AbTest>> logger,
@@ -28,12 +28,13 @@ public class AbTestHandler : EngageSyncHandlerBase<AbTest>, ISyncHandler
         ISyncEventService mutexService,
         ISyncConfigService uSyncConfig,
         ISyncItemFactory itemFactory,
-        IAbTestRepository abTestRepository)
+        AbTestReader abTestReader)
         : base(logger, appCaches, shortStringHelper, syncFileService, mutexService, uSyncConfig, itemFactory)
     {
-        _abTestRepository = abTestRepository;
+        _abTestReader = abTestReader;
     }
 
+    // not IAbTestRepository.GetAll(), which is a cache that misses new variants.
     protected override IEnumerable<AbTest> GetAllItems()
-        => _abTestRepository.GetAll();
+        => _abTestReader.GetAll();
 }

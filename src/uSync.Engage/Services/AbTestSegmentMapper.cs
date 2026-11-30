@@ -6,7 +6,6 @@ using Umbraco.Extensions;
 using Umbraco.Engage.Data.UmbracoSegments;
 using Umbraco.Engage.Infrastructure.AbTesting;
 using Umbraco.Engage.Infrastructure.AbTesting.Models;
-using Umbraco.Engage.Infrastructure.AbTesting.Repositories.Interfaces;
 
 using uSync.Core.Mapping;
 
@@ -31,20 +30,20 @@ public class AbTestSegmentMapper : ISyncSegmentMapper
 {
     private const string KeyMarker = "key_";
 
-    private readonly IAbTestRepository _abTestRepository;
+    private readonly AbTestReader _abTestReader;
     private readonly IAbTestingSegmentNameProvider _segmentNameProvider;
     private readonly IContentService _contentService;
     private readonly IPropertyDataRepository _propertyDataRepository;
     private readonly ILogger<AbTestSegmentMapper> _logger;
 
     public AbTestSegmentMapper(
-        IAbTestRepository abTestRepository,
+        AbTestReader abTestReader,
         IAbTestingSegmentNameProvider segmentNameProvider,
         IContentService contentService,
         IPropertyDataRepository propertyDataRepository,
         ILogger<AbTestSegmentMapper> logger)
     {
-        _abTestRepository = abTestRepository;
+        _abTestReader = abTestReader;
         _segmentNameProvider = segmentNameProvider;
         _contentService = contentService;
         _propertyDataRepository = propertyDataRepository;
@@ -61,7 +60,7 @@ public class AbTestSegmentMapper : ISyncSegmentMapper
         if (!long.TryParse(segment.AsSpan(Prefix.Length), out var id))
             return Task.FromResult(segment);
 
-        var variant = GetVariants().FirstOrDefault(x => x.Id == id);
+        var variant = _abTestReader.GetVariant(id);
         return Task.FromResult(variant is null ? segment : KeySegment(variant.Key));
     }
 
@@ -70,7 +69,7 @@ public class AbTestSegmentMapper : ISyncSegmentMapper
         var key = GetKey(segment);
         if (key is null) return Task.FromResult(segment);
 
-        var variant = GetVariants().FirstOrDefault(x => x.Key == key);
+        var variant = _abTestReader.GetVariant(key.Value);
         return Task.FromResult(variant is null || variant.Id == 0 ? segment : IdSegment(variant.Id));
     }
 
@@ -155,9 +154,6 @@ public class AbTestSegmentMapper : ISyncSegmentMapper
 
         _contentService.Publish(content, cultures);
     }
-
-    private IEnumerable<AbTestVariant> GetVariants()
-        => _abTestRepository.GetAll().SelectMany(x => x.Variants);
 
     private string KeySegment(Guid key) => $"{Prefix}{KeyMarker}{key:D}";
 

@@ -1,10 +1,18 @@
 using Microsoft.Extensions.Logging;
 
+using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
+using Umbraco.Engage.Infrastructure.AbTesting.Models;
 using Umbraco.Engage.Infrastructure.Events;
+using Umbraco.Extensions;
 
+using uSync.BackOffice;
+using uSync.BackOffice.Configuration;
 using uSync.BackOffice.SyncHandlers;
+using uSync.BackOffice.SyncHandlers.Interfaces;
+using uSync.BackOffice.SyncHandlers.Models;
+using uSync.Engage.Services;
 
 namespace uSync.Engage.Handlers;
 
@@ -31,13 +39,24 @@ internal class EngageEventBridge :
     IEventHandler<AbTestVariantSavingEvent>
 {
     private readonly SyncHandlerCollection _handlers;
+    private readonly AbTestDeleteNotifier _abTestDeleteNotifier;
+    private readonly ISyncConfigService _syncConfig;
+    private readonly EngageReferenceMapper _referenceMapper;
     private readonly ILogger<EngageEventBridge> _logger;
 
     private bool _registering;
 
-    public EngageEventBridge(SyncHandlerCollection handlers, ILogger<EngageEventBridge> logger)
+    public EngageEventBridge(
+        SyncHandlerCollection handlers,
+        AbTestDeleteNotifier abTestDeleteNotifier,
+        ISyncConfigService syncConfig,
+        EngageReferenceMapper referenceMapper,
+        ILogger<EngageEventBridge> logger)
     {
         _handlers = handlers;
+        _abTestDeleteNotifier = abTestDeleteNotifier;
+        _syncConfig = syncConfig;
+        _referenceMapper = referenceMapper;
         _logger = logger;
     }
 
@@ -75,6 +94,9 @@ internal class EngageEventBridge :
         {
             _registering = false;
         }
+
+        // Engage has no event for a deleted A/B test, see NotifyingAbTestRepository.
+        _abTestDeleteNotifier.Deleted += AbTestsChanged;
     }
 
     public void Handle(PersonaGroupSavingEvent @event) => ItemsChanged<PersonaGroupHandler>();
@@ -90,17 +112,63 @@ internal class EngageEventBridge :
     public void Handle(AbTestSavingEvent @event)
     {
         ItemsChanged<AbTestProjectHandler>();
-        ItemsChanged<AbTestHandler>();
+        AbTestsChanged();
     }
 
-    public void Handle(AbTestVariantSavingEvent @event) => ItemsChanged<AbTestHandler>();
+    public void Handle(AbTestVariantSavingEvent @event) => AbTestsChanged();
+
+    /// <remarks>
+    ///  when a variant or test goes, Engage deletes its values from the test's pages in SQL,
+    ///  without saving the content, so the pages are exported again here too. new variants
+    ///  get their values the same way (Engage copies the page into them).
+    /// </remarks>
+    private void AbTestsChanged()
+    {
+        var tests = ItemsChanged<AbTestHandler>().OfType<AbTest>();
+        var pages = tests.SelectMany(x => x.UmbracoPageVariants ?? []).Select(x => x.NodeId).Distinct().ToList();
+        if (pages.Count == 0) return;
+
+        var contentHandler = _handlers.Handlers.FirstOrDefault(x => x.EntityType == Constants.UdiEntityType.Document);
+        if (contentHandler is null || !ExportsOnSave(contentHandler)) return;
+
+        var folders = _syncConfig.GetFolders().Select(x => Path.Combine(x, contentHandler.DefaultFolder)).ToArray();
+
+        foreach (var nodeId in pages)
+        {
+            try
+            {
+                var key = _referenceMapper.GetContentKey(nodeId);
+                if (key is null) continue;
+
+                contentHandler.ExportAsync(Udi.Create(Constants.UdiEntityType.Document, key.Value), folders, contentHandler.DefaultConfig)
+                    .GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to export the content of A/B test page {nodeId}", nodeId);
+            }
+        }
+    }
+
+    // the same checks a handler makes before exporting on save.
+    private bool ExportsOnSave(ISyncHandler handler)
+    {
+        var config = handler.DefaultConfig;
+        if (!config.Enabled) return false;
+
+        var group = string.IsNullOrWhiteSpace(config.Group) ? handler.Group : config.Group;
+        var exportOnSave = _syncConfig.Settings.ExportOnSave;
+
+        return (exportOnSave.InvariantContains(uSync.BackOffice.uSync.EverythingGroupName) || exportOnSave.InvariantContains(group))
+            && HandlerActions.Save.IsValidAction(config.Actions);
+    }
 
     // Engage's events are synchronous.
-    private void ItemsChanged<THandler>() where THandler : IEngageSyncHandler
+    private IReadOnlyCollection<object> ItemsChanged<THandler>() where THandler : IEngageSyncHandler
     {
-        if (_registering) return;
+        if (_registering) return [];
 
-        _handlers.Handlers.OfType<THandler>().FirstOrDefault()?
-            .EngageItemsChangedAsync().GetAwaiter().GetResult();
+        return _handlers.Handlers.OfType<THandler>().FirstOrDefault()?
+            .EngageItemsChangedAsync().GetAwaiter().GetResult() ?? [];
     }
 }

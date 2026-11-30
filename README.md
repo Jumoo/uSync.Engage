@@ -50,9 +50,10 @@ waiting.
 
 Engage tells uSync.Engage when personas, journeys, goals, campaign groups, segments,
 traffic filters or A/B tests are saved or deleted, so with uSync's `ExportOnSave` turned on
-these files stay up to date. Engage doesn't raise events for permission changes or A/B test
-projects, so permissions are only written by a full export, and projects by a full export
-or when a test is saved.
+these files stay up to date. When an A/B test changes, the content of its pages is exported
+again too, because Engage adds and removes the variants' content without saving the page.
+Engage doesn't raise events for permission changes or A/B test projects, so permissions are
+only written by a full export, and projects by a full export or when a test is saved.
 
 ## Installing
 

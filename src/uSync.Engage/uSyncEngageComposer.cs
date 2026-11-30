@@ -35,6 +35,11 @@ public static class BuilderuSyncEngageExtension
         builder.AdduSync();
 
         builder.Services.AddSingleton<EngageReferenceMapper>();
+        builder.Services.AddSingleton<AbTestReader>();
+
+        // Engage raises no event when an A/B test is deleted, this tells us instead.
+        builder.Services.AddSingleton<AbTestDeleteNotifier>();
+        NotifyingAbTestRepository.Decorate(builder.Services);
 
         // A/B test variant segments are named after Engage's numeric ids, this writes them
         // with the variant's key in the uSync files.

@@ -32,7 +32,8 @@ export default {
     trafficFilters: "Traffic Filters",
     docPerms: "Doc Perms",
     userPerms: "User Perms",
-    abProjects: "A/B Test Projects",
-    abTests: "A/B Tests",
+    // the handlers are "AB Projects" and "AB Tests", which camelCase as aB...
+    aBProjects: "A/B Test Projects",
+    aBTests: "A/B Tests",
   },
 };
