@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## [17.1.1] - 2026-12-01
 
 ### Fixed
 
 - Pushing an A/B test project with uSync.Complete didn't send its tests' goals, so a test whose
-  goal wasn't on the other site yet arrived without one. The goal now goes with the test.
+  goal wasn't on the other site yet arrived without one. The goal now goes with the test (#9).
 
 ## [17.1.0] - 2026-11-30
 
