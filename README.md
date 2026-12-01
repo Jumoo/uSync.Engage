@@ -78,8 +78,8 @@ have no actions menu in Engage, so they still move with a full sync.
 A/B tests have no actions menu either. They're the children of their project, so pushing or
 pulling a project with "Include children" on (the default) sends its tests too.
 
-Apart from a project's tests, each item is sent on its own. Anything it refers to (personas, journey steps, goals, content)
-needs to be on the other site already, or be pushed first.
+An A/B test's goal goes with it. Apart from that and a project's tests, each item is sent on its own. Anything it refers to
+(personas, journey steps, goals, content) needs to be on the other site already, or be pushed first.
 
 ## Notes
 

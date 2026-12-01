@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Pushing an A/B test project with uSync.Complete didn't send its tests' goals, so a test whose
+  goal wasn't on the other site yet arrived without one. The goal now goes with the test.
+
 ## [17.1.0] - 2026-11-30
 
 Now needs uSync 17.6.4 or later.
