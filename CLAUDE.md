@@ -41,7 +41,10 @@ lives in `uSync.Engage`, and only uSync.Complete loads it:
 - `Sync/`: `ISyncItemManager`s that turn an entity's unique into a uSync item. Engage's
   backoffice uses the item's **key** as its unique (its detail endpoints take a `Guid`).
 - `Dependencies/`: `ISyncDependencyChecker`s. Publisher sends only what these return, so
-  without them a push sends nothing. Each returns just the item itself.
+  without them a push sends nothing. Each returns the item itself, plus, when the flags have
+  `IncludeDependencies` (as uSync.Forms does), the Engage items it can't import without
+  (`GetReferencedItems`). Only A/B tests have any so far: their goal, since Engage won't save a
+  test without one.
 
 Engage's entity types match our UDI types except journeys (`engage-customer-journey-group`
 in Engage, `engage-journey-group` here), so that item manager answers to both, and Engage's

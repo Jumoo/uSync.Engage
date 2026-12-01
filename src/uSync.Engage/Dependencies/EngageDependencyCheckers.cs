@@ -16,8 +16,9 @@ namespace uSync.Engage.Dependencies;
 /// </summary>
 /// <remarks>
 ///  uSync only sends what the dependency checkers return, so without these a push would
-///  send nothing. Each item is sent on its own: anything it refers to (personas, journey
-///  steps, goals, content) has to be on the other site already, or be pushed first.
+///  send nothing. Most items are sent on their own: anything they refer to (personas, journey
+///  steps, goals, content) has to be on the other site already, or be pushed first. Items that
+///  can't import without another Engage item return it from GetReferencedItems.
 ///
 ///  the order is the handler priority, so a push of several types imports in the same
 ///  order a full import would.
@@ -41,8 +42,9 @@ public abstract class EngageDependencyCheckerBase<TObject> : ISyncDependencyChec
 
         var key = GetKey(item);
 
-        return Task.FromResult<IEnumerable<uSyncDependency>>([
-            new uSyncDependency
+        var dependencies = new List<uSyncDependency>
+        {
+            new()
             {
                 Name = GetName(item) ?? key.ToString(),
                 Udi = Udi.Create(EntityType, key),
@@ -51,8 +53,21 @@ public abstract class EngageDependencyCheckerBase<TObject> : ISyncDependencyChec
                 Mode = DependencyMode.MustMatch,
                 Flags = flags
             }
-        ]);
+        };
+
+        // the other Engage items this one refers to, when the push includes dependencies
+        // (the same switch uSync.Forms uses for a form's data sources and prevalues).
+        if (flags.HasFlag(DependencyFlags.IncludeDependencies))
+            dependencies.AddRange(GetReferencedItems(item, DependencyFlags.IncludeDependencies));
+
+        return Task.FromResult<IEnumerable<uSyncDependency>>(dependencies);
     }
+
+    /// <summary>
+    ///  other Engage items that have to be on the target before this one can import.
+    /// </summary>
+    protected virtual IEnumerable<uSyncDependency> GetReferencedItems(TObject item, DependencyFlags flags)
+        => [];
 }
 
 public class PersonaGroupDependencyChecker : EngageDependencyCheckerBase<PersonaGroup>
@@ -117,4 +132,20 @@ public class AbTestDependencyChecker : EngageDependencyCheckerBase<Umbraco.Engag
     protected override int Order => EngageConstants.Priorities.AbTests;
     protected override Guid GetKey(Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest item) => item.Key;
     protected override string? GetName(Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest item) => item.Name;
+
+    // a test can't be saved without its goal, so the goal goes with it.
+    protected override IEnumerable<uSyncDependency> GetReferencedItems(Umbraco.Engage.Infrastructure.AbTesting.Models.AbTest item, DependencyFlags flags)
+    {
+        if (item.Goal is null) yield break;
+
+        yield return new uSyncDependency
+        {
+            Name = item.Goal.Name ?? item.Goal.Key.ToString(),
+            Udi = Udi.Create(EngageConstants.UdiEntityType.Goal, item.Goal.Key),
+            Order = EngageConstants.Priorities.Goals,
+            Level = 0,
+            Mode = DependencyMode.MustMatch,
+            Flags = flags
+        };
+    }
 }
