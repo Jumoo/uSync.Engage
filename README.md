@@ -1,5 +1,8 @@
 # uSync.Engage
 
+[![uSync.Engage versions](https://releases.jumoo.co.uk/badges/versions/uSync.Engage.svg)](https://releases.jumoo.co.uk/package.html?name=uSync.Engage)
+[![uSync.Engage downloads](https://releases.jumoo.co.uk/badges/downloads/uSync.Engage.svg)](https://www.nuget.org/packages/uSync.Engage)
+
 uSync for [Umbraco Engage](https://umbraco.com/products/add-ons/engage/). Engage keeps its
 settings in its own database tables, so they don't move between sites with the rest of your
 Umbraco settings. uSync.Engage writes them to disk as uSync files, and imports them on
