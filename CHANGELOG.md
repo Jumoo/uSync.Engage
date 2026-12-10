@@ -1,6 +1,6 @@
 # Changelog
 
-## [19.0.0] - Unreleased
+## [19.0.0] - 2026-12-10
 
 First release of the 19 line, for Umbraco 19, uSync 19 and Umbraco Engage 19. Includes
 everything in 17.1.1.
