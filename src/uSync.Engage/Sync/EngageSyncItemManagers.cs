@@ -14,7 +14,7 @@ using uSync.Engage.Services;
 
 namespace uSync.Engage.Sync;
 
-// document type and user group permissions have no menu of their own in Engage's
+// document type permissions have no menu of their own in Engage's
 // backoffice, so there is nothing to push them from.
 
 [SyncItemManager(EngageConstants.UdiEntityType.PersonaGroup)]

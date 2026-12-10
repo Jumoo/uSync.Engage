@@ -1,5 +1,29 @@
 # Changelog
 
+## [19.0.0] - Unreleased
+
+First release of the 19 line, for Umbraco 19, uSync 19 and Umbraco Engage 19. Includes
+everything in 17.1.1.
+
+### Changed
+
+- Targets `net11.0` and Umbraco 19, and depends on uSync 19 and Umbraco Engage 19.
+- uSync.Engage.Complete is built against `@umbraco-cms/backoffice` 19 and
+  `@jumoo/usync-publisher-assets` 19.
+
+### Removed
+
+- User group permissions are no longer synced by uSync.Engage. Engage 19 moved them onto
+  Umbraco's user groups (as `Engage.*` permissions) and removed its own permission table, so
+  they now move with the user groups. Files left in `Engage/UserGroupPermissions` from a 17
+  site are ignored.
+
+### Fixed
+
+- Content from a 17 site that used Engage's legacy segment names
+  (`umarketingsuite_ab-testing_...`) imports onto the A/B test variant. Engage 19 renamed
+  those segments to `engage_ab-testing_...`.
+
 ## [17.1.1] - 2026-12-01
 
 ### Fixed

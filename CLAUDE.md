@@ -6,11 +6,28 @@ Guidance for Claude Code when working in this repository.
 
 `uSync.Engage` bridges [uSync](https://github.com/KevinJump/uSync) and Umbraco Engage. It
 serializes Engage's settings (persona groups, customer journeys, goals, campaign groups,
-segments, traffic filters, document type and user group permissions) to uSync files and
+segments, traffic filters, document type permissions, A/B tests) to uSync files and
 imports them back. It is modelled on uSync.Forms and uSync.Umbraco.Commerce.
 
-This is `v17/main`: Umbraco 17, `net10.0`, Engage 17.5+ (traffic filters arrived in 17.2,
-the pageview goal config changed in 17.4). LTS only, per the version policy.
+This is `v19/main`: Umbraco 19, `net11.0`, Engage 19, uSync 19. `v17/main` is the LTS line,
+where work is written; it merges forward into here (v18 was skipped, this package was LTS
+only until 19).
+
+Engage 19 differences from 17, from decompiling 19.0.0:
+- **User group permissions are gone from Engage.** `IUserGroupPermissionRepository` and
+  `UserGroupPermission` were removed; a migration moved them onto Umbraco user groups as
+  `Engage.*` permission verbs, which travel with the user groups (uSync.Complete). So there's
+  no user group permission handler here.
+- **Segment names are constants.** `IAbTestingSegmentNameProvider` and the
+  `UseLegacySegmentNames` option are gone: `SegmentNames.AbTestVariantPrefix` is always
+  `engage_ab-testing_`, and Engage's `RenameLegacySegmentNames` migration renames old
+  `umarketingsuite_` rows. `AbTestSegmentMapper` still reads the key form on the legacy
+  prefix, for files from a 17 site that used it.
+- **Composers split** into Common, Data, Infrastructure and Web.
+  `uSyncEngageComposer` composes after `UmbracoEngageWebComposer`.
+- `AbTestVariant` has a parameterless constructor.
+- uSync 19 has its own Synchronisation section (`/umbraco/section/sync`), not a Settings
+  dashboard.
 
 ## Commands
 
@@ -68,14 +85,14 @@ on the test site or the old dependencies keep coming back.
 A user signed in before uSync.Complete was installed doesn't get its Push/Pull permissions
 (and so no menu items) until they sign in again.
 
-Tested on a source/target pair (`C:\Source\Testing\v17\uSyncEngage.Test.v17`, LocalDB,
+Tested on 17 with a source/target pair (`C:\Source\Testing\v17\uSyncEngage.Test.v17`, LocalDB,
 uSync.Complete 17.7.2):
 - push of every type, and pull of a persona group, with persona, goal and journey step ids
   remapped on the other site;
 - push and pull of an A/B test project, with "Include children" both on and off.
 
 **Engage refuses to start on SQLite**, so the test site uses SQL Server LocalDB
-(`uSyncEngageSite`). Create the database before the first run, Umbraco won't on LocalDB.
+(`uSyncEngageSite19`, port 44319, so it can run beside the 17 site). Create the database before the first run, Umbraco won't on LocalDB.
 
 If the site fails at boot with error 4060 and then "Cannot create file '...mdf' because it
 already exists", it's reaching a LocalDB server that doesn't have the database attached.
@@ -89,8 +106,8 @@ LocalDB and the stray process.
 Everything here goes through Engage's own public repositories and services
 (`IPersonaGroupRepository`, `ICustomerJourneyGroupRepository`, `IGoalService`,
 `ISegmentRepository`, `ICampaignGroupRepository`, `ITrafficFilterService`,
-`IDocumentTypePermissionRepository`, `IUserGroupPermissionRepository`), found by
-decompiling 17.5.0. They aren't documented, so check them again on every Engage upgrade.
+`IDocumentTypePermissionRepository`), found by
+decompiling 17.5.0 and checked again on 19.0.0. They aren't documented, so check them again on every Engage upgrade.
 Things learned doing that:
 
 - **Children are matched by numeric id, not key.** Saving a persona group, journey, segment
@@ -154,7 +171,7 @@ variants by saving the test. After any A/B change the bridge also re-exports the
 the tests' pages, because Engage adds and removes variant values in SQL without saving the content.
 
 Each variant's content segment is `engage_ab-testing_{variantId}` (numeric, per site).
-`AbTestSegmentMapper` is a uSync core `ISyncSegmentMapper` (uSync 17.6.4+) that writes it as
+`AbTestSegmentMapper` is a uSync core `ISyncSegmentMapper` (uSync 17.6.4+ and 19) that writes it as
 `engage_ab-testing_key_{variantKey}` in content files and maps it back on import. The `key_`
 marker matters: Engage reads segments with `prefix + \d+`, which a guid starting with digits
 would match. Content imports before A/B tests, so a first sync leaves values on the key form;

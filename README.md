@@ -19,7 +19,6 @@ another site.
 | Segments and their rules | `Engage/Segments` |
 | Traffic filters | `Engage/TrafficFilters` |
 | Document type permissions | `Engage/DocumentTypePermissions` |
-| User group permissions | `Engage/UserGroupPermissions` |
 | A/B test projects | `Engage/AbTestProjects` |
 | A/B tests: variants, pages, document types, goal and schedule | `Engage/AbTests` |
 
@@ -27,6 +26,9 @@ Engage refers to personas, journey steps, goals, media and document types by num
 and those ids are different on every site. uSync.Engage writes keys in their place, and
 looks up this site's ids when it imports. The default customer journey Engage installs on
 every site is matched by name.
+
+Engage 19 keeps user group permissions on Umbraco's own user groups, as permissions like
+`Engage.Analytics.Read`, so they move with the user groups, not with uSync.Engage.
 
 ### What isn't synced
 
@@ -64,7 +66,7 @@ only written by a full export, and projects by a full export or when a test is s
 dotnet add package uSync.Engage
 ```
 
-Requires Umbraco 17, uSync 17.6.4 or later and Umbraco Engage 17.5 or later. The handlers are in the
+Requires Umbraco 19, uSync 19 and Umbraco Engage 19. The handlers are in the
 `Engage` group and run after all of the core uSync handlers.
 
 ## Push and pull with uSync.Complete
@@ -75,7 +77,7 @@ dotnet add package uSync.Engage.Complete
 
 With uSync.Complete installed, this adds Push and Pull
 to the actions menu of persona groups, customer journeys, goals, campaign groups, segments,
-traffic filters and A/B test projects in Engage. Document type and user group permissions
+traffic filters and A/B test projects in Engage. Document type permissions
 have no actions menu in Engage, so they still move with a full sync.
 
 A/B tests have no actions menu either. They're the children of their project, so pushing or

@@ -5,7 +5,7 @@ using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Infrastructure.Manifest;
-using Umbraco.Engage.Common.Composing;
+using Umbraco.Engage.Web;
 
 using uSync.BackOffice;
 using uSync.Core.Extensions;
@@ -15,7 +15,7 @@ using uSync.Engage.Services;
 
 namespace uSync.Engage;
 
-[ComposeAfter(typeof(UmbracoEngageApplicationComposer))]
+[ComposeAfter(typeof(UmbracoEngageWebComposer))]
 public class uSyncEngageComposer : IComposer
 {
     public void Compose(IUmbracoBuilder builder)

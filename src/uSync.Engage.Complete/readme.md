@@ -15,6 +15,6 @@ Engage's A/B tests have no actions menu, so they're pushed with their project: l
 "Include children" on in the push or pull dialog. Each test's goal goes with it. Everything else is sent on its own. Anything it refers to (personas, journey steps, goals,
 content) needs to be on the other site already, or be pushed first.
 
-Requires uSync.Complete 17, uSync.Engage 17 and Umbraco Engage 17.5 or later.
+Requires uSync.Complete 19, uSync.Engage 19 and Umbraco Engage 19.
 
 https://github.com/Jumoo/uSync.Engage

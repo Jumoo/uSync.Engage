@@ -8,7 +8,6 @@ const names = {
   Segment: "Engage Segment",
   TrafficFilter: "Engage Traffic Filter",
   DocumentTypePermission: "Engage Document Type Permission",
-  UserGroupPermission: "Engage User Group Permission",
   AbTestProject: "Engage A/B Test Project",
   AbTest: "Engage A/B Test",
 };
@@ -31,7 +30,6 @@ export default {
     segments: "Segments",
     trafficFilters: "Traffic Filters",
     docPerms: "Doc Perms",
-    userPerms: "User Perms",
     // the handlers are "AB Projects" and "AB Tests", which camelCase as aB...
     aBProjects: "A/B Test Projects",
     aBTests: "A/B Tests",

@@ -5,7 +5,6 @@ using Umbraco.Engage.Infrastructure.Personalization.Campaign;
 using Umbraco.Engage.Infrastructure.Personalization.Segments;
 using Umbraco.Engage.Infrastructure.Analytics.TrafficFilters.Models;
 using Umbraco.Engage.Infrastructure.Permissions.DocumentTypePermissions;
-using Umbraco.Engage.Infrastructure.Permissions.UserGroupPermissions;
 
 using uSync.Core.Serialization;
 using uSync.Core.Tracking;
@@ -57,13 +56,6 @@ public class TrafficFilterTracker : SyncXmlTrackAndMerger<TrafficFilter>, ISyncT
 public class DocumentTypePermissionTracker : SyncXmlTrackAndMerger<DocumentTypePermission>, ISyncTracker<DocumentTypePermission>
 {
     public DocumentTypePermissionTracker(SyncSerializerCollection serializers)
-        : base(serializers)
-    { }
-}
-
-public class UserGroupPermissionTracker : SyncXmlTrackAndMerger<UserGroupPermission>, ISyncTracker<UserGroupPermission>
-{
-    public UserGroupPermissionTracker(SyncSerializerCollection serializers)
         : base(serializers)
     { }
 }

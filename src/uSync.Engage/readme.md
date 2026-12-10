@@ -9,7 +9,7 @@ them on another site:
 - campaign groups, campaigns and their scoring
 - segments and their rules
 - traffic filters
-- document type and user group permissions
+- document type permissions
 - A/B test projects and tests (their set up, not their results), and the content of each
   variant, mapped between sites
 
@@ -19,6 +19,6 @@ written as keys and matched to the ids on each site when imported.
 Analytics and visitor data, A/B test results, applied personalizations and content scoring
 are not synced.
 
-Requires Umbraco 17, uSync 17.6.4 or later and Umbraco Engage 17.5 or later.
+Requires Umbraco 19, uSync 19 and Umbraco Engage 19.
 
 https://github.com/Jumoo/uSync.Engage
