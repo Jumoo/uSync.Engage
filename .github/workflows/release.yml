@@ -30,7 +30,7 @@ jobs:
       pack_projects: |
         ./src/uSync.Engage/uSync.Engage.csproj
         ./src/uSync.Engage.Complete/uSync.Engage.Complete.csproj
-      first_version: 17.0.0
+      first_version: 19.0.0
 
   # Here, not in the shared workflow: NuGet trusted publishing only accepts a token from a
   # job in this repo's release.yml, running in the `nuget` environment the policy names.

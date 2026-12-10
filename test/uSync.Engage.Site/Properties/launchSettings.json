@@ -4,8 +4,8 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:56320",
-      "sslPort": 44320
+      "applicationUrl": "http://localhost:56319",
+      "sslPort": 44319
     }
   },
   "profiles": {
@@ -20,7 +20,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "https://localhost:44320;http://localhost:56320",
+      "applicationUrl": "https://localhost:44319;http://localhost:56319",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }      

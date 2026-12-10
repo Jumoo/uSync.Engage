@@ -1,17 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
+		<!-- as the Umbraco 19 template: the backoffice files come precompressed, and the SDK fails trying to compress them again -->
+		<CompressionEnabled>false</CompressionEnabled>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Umbraco.Cms" Version="17.8.2" />
-		<PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.8.2" />
+		<PackageReference Include="Umbraco.Cms" Version="19.0.0" />
+		<PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="19.0.0" />
 
-		<PackageReference Include="Umbraco.Engage" Version="17.5.0" />
-		<PackageReference Include="uSync" Version="17.6.4" />
+		<PackageReference Include="Umbraco.Engage" Version="19.0.0" />
+		<PackageReference Include="uSync" Version="19.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

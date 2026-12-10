@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Extensions;
+using Umbraco.Engage.Common.Segments;
 using Umbraco.Engage.Data.UmbracoSegments;
-using Umbraco.Engage.Infrastructure.AbTesting;
 using Umbraco.Engage.Infrastructure.AbTesting.Models;
 
 using uSync.Core.Mapping;
@@ -31,29 +31,34 @@ public class AbTestSegmentMapper : ISyncSegmentMapper
     private const string KeyMarker = "key_";
 
     private readonly AbTestReader _abTestReader;
-    private readonly IAbTestingSegmentNameProvider _segmentNameProvider;
     private readonly IContentService _contentService;
     private readonly IPropertyDataRepository _propertyDataRepository;
     private readonly ILogger<AbTestSegmentMapper> _logger;
 
     public AbTestSegmentMapper(
         AbTestReader abTestReader,
-        IAbTestingSegmentNameProvider segmentNameProvider,
         IContentService contentService,
         IPropertyDataRepository propertyDataRepository,
         ILogger<AbTestSegmentMapper> logger)
     {
         _abTestReader = abTestReader;
-        _segmentNameProvider = segmentNameProvider;
         _contentService = contentService;
         _propertyDataRepository = propertyDataRepository;
         _logger = logger;
     }
 
-    private string Prefix => _segmentNameProvider.VariantSegmentPrefix;
+    private const string Prefix = SegmentNames.AbTestVariantPrefix;
+
+    // Engage 17 could name segments the uMarketingSuite way (UseLegacySegmentNames), so
+    // files from a 17 site can have the key form on that prefix. Engage 19 renamed them all.
+    private const string LegacyPrefix = "umarketingsuite_ab-testing_";
 
     public bool IsMapper(string segment)
-        => segment.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase);
+        => segment.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)
+        || IsLegacyKeySegment(segment);
+
+    private static bool IsLegacyKeySegment(string segment)
+        => segment.StartsWith(LegacyPrefix + KeyMarker, StringComparison.OrdinalIgnoreCase);
 
     public Task<string> GetExportSegmentAsync(string segment)
     {
@@ -155,13 +160,13 @@ public class AbTestSegmentMapper : ISyncSegmentMapper
         _contentService.Publish(content, cultures);
     }
 
-    private string KeySegment(Guid key) => $"{Prefix}{KeyMarker}{key:D}";
+    private static string KeySegment(Guid key) => $"{Prefix}{KeyMarker}{key:D}";
 
-    private string IdSegment(long id) => $"{Prefix}{id}";
+    private static string IdSegment(long id) => $"{Prefix}{id}";
 
-    private Guid? GetKey(string segment)
+    private static Guid? GetKey(string segment)
     {
-        var rest = segment.AsSpan(Prefix.Length);
+        var rest = segment.AsSpan(IsLegacyKeySegment(segment) ? LegacyPrefix.Length : Prefix.Length);
         if (!rest.StartsWith(KeyMarker, StringComparison.OrdinalIgnoreCase)) return null;
         return Guid.TryParse(rest[KeyMarker.Length..], out var key) ? key : null;
     }

@@ -29,4 +29,4 @@ jobs:
       pack_projects: |
         ./src/uSync.Engage/uSync.Engage.csproj
         ./src/uSync.Engage.Complete/uSync.Engage.Complete.csproj
-      first_version: 17.0.0
+      first_version: 19.0.0

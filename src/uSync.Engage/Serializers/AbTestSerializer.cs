@@ -36,7 +36,6 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
 {
     private readonly IAbTestRepository _abTestRepository;
     private readonly IGoalService _goalService;
-    private readonly IAbTestingSegmentNameProvider _segmentNameProvider;
     private readonly EngageReferenceMapper _referenceMapper;
     private readonly AbTestSegmentMapper _segmentMapper;
     private readonly AbTestReader _abTestReader;
@@ -45,7 +44,6 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
         ILogger<SyncSerializerRoot<AbTest>> logger,
         IAbTestRepository abTestRepository,
         IGoalService goalService,
-        IAbTestingSegmentNameProvider segmentNameProvider,
         EngageReferenceMapper referenceMapper,
         AbTestSegmentMapper segmentMapper,
         AbTestReader abTestReader)
@@ -54,7 +52,6 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
         _abTestRepository = abTestRepository;
         _abTestReader = abTestReader;
         _goalService = goalService;
-        _segmentNameProvider = segmentNameProvider;
         _referenceMapper = referenceMapper;
         _segmentMapper = segmentMapper;
     }
@@ -214,7 +211,7 @@ public class AbTestSerializer : EngageSerializerBase<AbTest>
         var existing = existingTest?.Variants.FirstOrDefault(x => x.Key == key);
         var isDisabled = node.Element("IsDisabled").ValueOrDefault(false);
 
-        return new AbTestVariant(_segmentNameProvider)
+        return new AbTestVariant
         {
             Id = existing?.Id ?? 0,
             Key = key,
